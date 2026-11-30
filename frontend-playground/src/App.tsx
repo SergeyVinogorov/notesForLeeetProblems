@@ -1,75 +1,151 @@
 import "./App.css";
 import { useState } from "react";
-
 /**
- * useDebounce Hook
+ * Accordion Component
  *
- * Create a reusable custom React hook that returns a debounced value.
+ * Create a reusable Accordion component that displays
+ * a list of expandable/collapsible sections.
  *
  * Requirements:
- * ✓ Hook should accept a value and delay in milliseconds
- * ✓ Hook should return the debounced value
- * ✓ Debounced value should update only after the specified delay
- * ✓ If the value changes again before the delay expires, previous timer should be cancelled
- * ✓ Timer should be cleaned up on unmount
- * ✓ Hook should work with different value types, not only strings
+ * ✓ Accordion receives a list of items
+ * ✓ Each item has:
+ *   - id
+ *   - title
+ *   - content
+ * ✓ Initially all items are closed
+ * ✓ Clicking on an item title opens its content
+ * ✓ Clicking the same item again closes it
+ * ✓ Only one accordion item can be open at a time
+ * ✓ Clicking another item closes the previously opened item
+ * ✓ Component should have proper TypeScript types
  *
  * Example:
  *
- * const [query, setQuery] = useState('');
- * const debouncedQuery = useDebounce(query, 300);
+ * const items = [
+ *   {
+ *     id: '1',
+ *     title: 'What is React?',
+ *     content: 'React is a JavaScript library for building user interfaces.',
+ *   },
+ *   {
+ *     id: '2',
+ *     title: 'What is TypeScript?',
+ *     content: 'TypeScript is JavaScript with static typing.',
+ *   },
+ *   {
+ *     id: '3',
+ *     title: 'What is an Accordion?',
+ *     content: 'An Accordion shows and hides sections of content.',
+ *   },
+ * ];
  *
- * If user types:
+ * <Accordion items={items} />
  *
- * "r"
- * "re"
- * "rea"
- * "react"
  *
- * with less than 300ms between keystrokes,
- * debouncedQuery should become "react" only after the user stops typing
- * for 300ms.
+ * Expected behavior:
+ *
+ * [ What is React?        ]
+ *
+ * click
+ *
+ * [ What is React?        ]
+ * React is a JavaScript library...
+ *
+ * [ What is TypeScript?   ]
+ * [ What is an Accordion? ]
+ *
+ *
+ * Then click "What is TypeScript?"
+ *
+ * [ What is React?        ]
+ *
+ * [ What is TypeScript?   ]
+ * TypeScript is JavaScript with static typing.
+ *
+ * [ What is an Accordion? ]
+ *
  *
  * Acceptance Criteria:
- * ✓ Uses useState internally
- * ✓ Uses useEffect internally
- * ✓ Uses setTimeout
- * ✓ Uses clearTimeout in cleanup
- * ✓ Does not mutate the incoming value
- * ✓ Supports generic TypeScript values
- * ✓ Changing delay should affect the debounce behavior
+ * ✓ Uses useState
+ * ✓ Does not create separate state for every accordion item
+ * ✓ Stores only the information necessary to determine
+ *   which item is currently open
+ * ✓ Clicking opened item closes it
+ * ✓ Clicking another item opens the new item
+ *   and closes the previous one
+ * ✓ Uses stable id as React key
+ * ✓ Does not mutate the incoming items array
+ * ✓ Has proper TypeScript types
+ * ✓ Accordion titles are interactive buttons
+ * ✓ Basic accessibility attributes are included
  */
 
-function useToggle(initialValue = false) {
-  const [value, setValue] = useState(initialValue);
-  const toggle = () => {
-    setValue((val) => !val);
-  };
-  const setTrue = () => {
-    setValue(true);
-  };
-  const setFalse = () => {
-    setValue(false);
-  };
-  return {
-    value,
-    toggle,
-    setTrue,
-    setFalse,
-  };
-}
-function App() {
-  const { value: isOpen, toggle, setTrue, setFalse } = useToggle();
+const items = [
+  {
+    id: "1",
+    title: "What is React?",
+    content: "React is a JavaScript library for building user interfaces.",
+  },
+  {
+    id: "2",
+    title: "What is TypeScript?",
+    content: "TypeScript is JavaScript with static typing.",
+  },
+  {
+    id: "3",
+    title: "What is an Accordion?",
+    content: "An Accordion shows and hides sections of content.",
+  },
+];
+type AccordionItem = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+type AccordionProps = {
+  items: AccordionItem[];
+};
+
+function Accordion({ items }: AccordionProps) {
+  const [isOpen, setIsOpen] = useState<string | null>(null);
 
   return (
+    <div className="accordion">
+      {items.map((item) => {
+        const controlId = `accordion-content-${item.id}`;
+        const isCurrOpen = isOpen === item.id;
+        return (
+          <div key={item.id}>
+            <h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setIsOpen((prev) => (prev === item.id ? null : item.id))
+                }
+                aria-expanded={isCurrOpen}
+                aria-controls={controlId}
+              >
+                {item.title}
+              </button>
+            </h3>
+            <p
+              id={controlId}
+              style={{ display: isCurrOpen ? "block" : "none" }}
+            >
+              {item.content}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function App() {
+  return (
     <div>
-      <p>{isOpen ? "Open" : "Closed"}</p>
-
-      <button onClick={toggle}>Toggle</button>
-
-      <button onClick={setTrue}>Open</button>
-
-      <button onClick={setFalse}>Close</button>
+      <Accordion items={items} />
     </div>
   );
 }
