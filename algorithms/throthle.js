@@ -12,24 +12,24 @@ const throttle = (fn, delay) => {
 }
 
 // for catching last scroll or last action at page
-const trailingThrottle = (fn, delay) {
-  let timerId = null
-  let lastArgs = null
-  let lastThis = null
-  return function (...args) {
-    lastArgs = args
-    lastThis = this
-    if(timerId !== null) {
-      return
-    }
-    timerId = setTimeout(() => {
-      fn.apply(lastThis,lastArgs)
-      timerId = null
-      lastArgs = null
-      lastThis = null
-    }, delay)
-  }
-}
+// const trailingThrottle = (fn, delay) {
+//   let timerId = null
+//   let lastArgs = null
+//   let lastThis = null
+//   return function (...args) {
+//     lastArgs = args
+//     lastThis = this
+//     if(timerId !== null) {
+//       return
+//     }
+//     timerId = setTimeout(() => {
+//       fn.apply(lastThis,lastArgs)
+//       timerId = null
+//       lastArgs = null
+//       lastThis = null
+//     }, delay)
+//   }
+// }
 
 const throthleRemTrail = (fn, delay) => {
   let lastCall = 0
